@@ -107,10 +107,6 @@ Shader "UI/GreenScreenMask"
                 near = max(near, GreenKey(i.uv + float2(-w.x,  w.y)));
                 float limitedG = min(sprite.g, max(sprite.r, sprite.b));
                 sprite.g = lerp(sprite.g, limitedG, _Spill * near);
-
-                // return fixed4(key, key, key, 1); // DEBUG: white = keyed, black = kept
-
-                // Green parts draw the water school at the matching screen position
                 fixed3 water = UnderwaterAtPixel(i.vertex.xy);
 
                 fixed4 col;
