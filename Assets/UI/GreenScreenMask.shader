@@ -47,7 +47,6 @@ Shader "UI/GreenScreenMask"
             #pragma target 2.0
             #include "UnityCG.cginc"
             #include "UnityUI.cginc"
-            #include "UnderwaterCommon.cginc"
             #pragma multi_compile_local _ UNITY_UI_CLIP_RECT
 
             struct appdata_t
@@ -60,15 +59,17 @@ Shader "UI/GreenScreenMask"
 
             struct v2f
             {
-                float4 vertex   : SV_POSITION;
-                fixed4 color    : COLOR;
-                float2 uv       : TEXCOORD0;
-                float4 worldPos : TEXCOORD1;
+                float4 vertex    : SV_POSITION;
+                fixed4 color     : COLOR;
+                float2 uv        : TEXCOORD0;
+                float4 worldPos  : TEXCOORD1;
+                float4 screenPos : TEXCOORD2;
                 UNITY_VERTEX_OUTPUT_STEREO
             };
 
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
+            sampler2D _BackgroundCapture;   // all backgrounds, rendered by BackgroundCapture.cs
             fixed4 _Color;
             float4 _ClipRect;
             float _Threshold, _Smoothness, _Spill, _SpillWidth;
@@ -80,6 +81,7 @@ Shader "UI/GreenScreenMask"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.worldPos = v.vertex;
                 o.vertex = UnityObjectToClipPos(v.vertex);
+                o.screenPos = ComputeScreenPos(o.vertex);
                 o.uv = v.uv;
                 o.color = v.color * _Color;
                 return o;
@@ -107,11 +109,16 @@ Shader "UI/GreenScreenMask"
                 near = max(near, GreenKey(i.uv + float2(-w.x,  w.y)));
                 float limitedG = min(sprite.g, max(sprite.r, sprite.b));
                 sprite.g = lerp(sprite.g, limitedG, _Spill * near);
-                fixed3 water = UnderwaterAtPixel(i.vertex.xy);
+
+                // return fixed4(key, key, key, 1); // DEBUG: white = keyed, black = kept
+
+                // Everything the backgrounds look like at this screen position
+                float2 suv = i.screenPos.xy / i.screenPos.w;
+                fixed4 bg = tex2D(_BackgroundCapture, suv);
 
                 fixed4 col;
-                col.rgb = lerp(sprite.rgb, water, key);
-                col.a = sprite.a;   // transparent stays transparent, green becomes opaque water
+                col.rgb = lerp(sprite.rgb, bg.rgb, key);
+                col.a = sprite.a * lerp(1.0, saturate(bg.a), key);
                 col *= i.color;
 
                 #ifdef UNITY_UI_CLIP_RECT
