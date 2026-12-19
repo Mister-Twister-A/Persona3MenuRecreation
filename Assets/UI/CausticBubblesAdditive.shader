@@ -65,7 +65,7 @@ Shader "UI/CausticsBubblesAdditive"
 
                 float pattern = step(_Cut, patternMask - abs(p1 - p2));
                 float b1 = step(_Cut, bubbles - pattern - bubblesMask);
-                float b2 = step(1.0 - _Cut, pattern - bubbles);
+                float b2 = step(1.0 - _Cut, pattern - bubbles * (1.0 - saturate(bubblesMask * 2.5)));
 
                 float a = saturate(b1 + b2) * _Color.a * i.color.a;
                 return fixed4(_Color.rgb * i.color.rgb, a);
