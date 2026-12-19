@@ -1,11 +1,36 @@
+using System;
 using UnityEngine;
 using UnityEngine.Playables;
+using UnityEngine.UI;
 
 public class UIContoller : MonoBehaviour
 {
+    [Serializable]
+    public class MenuEntry
+    {
+        public Button button;
 
+        [Tooltip("Rect the selector wraps, e.g. the label. Leave empty to use the button's own rect.")]
+        public RectTransform wrapRect;
+    }
 
+    [Header("Intro")]
     [SerializeField] private PlayableDirector startDirector;
+
+    [Header("Menu")]
+    [SerializeField] private MenuSelector selector;
+    [SerializeField] private MenuEntry[] entries;
+    [SerializeField] private int startIndex = 0;
+    [SerializeField] private bool wrapAround = true;
+
+    // Pointer to the current button.
+    private int currentIndex = -1;
+
+    private void Start()
+    {
+        SetIndex(startIndex, true);
+    }
+
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Q))
@@ -14,5 +39,54 @@ public class UIContoller : MonoBehaviour
             startDirector.time = 0;
             startDirector.Play();
         }
+
+        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(+1);
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Move(-1);
+        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) Confirm();
+    }
+
+    // Moves the pointer and puts the selector on the new button.
+    private void SetIndex(int index, bool instant = false)
+    {
+        if (entries == null || index < 0 || index >= entries.Length) return;
+        if (entries[index].button == null) return;
+        if (index == currentIndex && !instant) return;
+
+        currentIndex = index;
+
+        MenuEntry e = entries[index];
+        RectTransform rect = e.wrapRect != null ? e.wrapRect : (RectTransform)e.button.transform;
+        selector.SetTarget(rect, instant);
+    }
+
+    private void Move(int step)
+    {
+        if (entries == null || entries.Length == 0) return;
+
+        int count = entries.Length;
+        int i = currentIndex;
+
+        // Try each entry once so disabled buttons are skipped.
+        for (int tries = 0; tries < count; tries++)
+        {
+            i += step;
+
+            if (wrapAround) i = (i % count + count) % count;
+            else if (i < 0 || i >= count) return;
+
+            Button b = entries[i].button;
+            if (b != null && b.gameObject.activeInHierarchy && b.IsInteractable())
+            {
+                SetIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void Confirm()
+    {
+        if (currentIndex < 0) return;
+        Button b = entries[currentIndex].button;
+        if (b != null && b.IsInteractable()) b.onClick.Invoke();
     }
 }
