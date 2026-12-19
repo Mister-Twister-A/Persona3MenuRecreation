@@ -424,6 +424,7 @@ MonoBehaviour:
   pointA: {x: -0.16, y: 0.5}
   pointB: {x: 1.15, y: 0.55}
   pointC: {x: 1.44, y: 2.08}
+  skew: 0
 --- !u!222 &237984610
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1535,6 +1536,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1849926121}
+  - {fileID: 963002729}
   - {fileID: 359202615}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -1864,7 +1866,7 @@ RectTransform:
   m_Children:
   - {fileID: 237984608}
   - {fileID: 1028137796}
-  m_Father: {fileID: 1849926121}
+  m_Father: {fileID: 662278513}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
@@ -1886,11 +1888,14 @@ MonoBehaviour:
   whiteTriangle: {fileID: 1028137797}
   redTriangle: {fileID: 237984609}
   initialTarget: {fileID: 1326471917}
-  padding: {x: 24, y: 12}
+  relativePadding: {x: 0.08, y: 0.15}
+  absolutePadding: {x: 0, y: 0}
   followSpeed: 20
   useUnscaledTime: 1
+  whiteAngle: 5
+  redAngle: -5
   beatPeriod: 0.9
-  pulseAmount: 0.15
+  pulseAmount: {x: 0.15, y: 0.2}
   restartBeatOnChange: 1
 --- !u!1 &1007191889
 GameObject:
@@ -2226,6 +2231,7 @@ MonoBehaviour:
   pointA: {x: -0.16, y: 0.5}
   pointB: {x: 1.15, y: 0.55}
   pointC: {x: 1.44, y: 2.08}
+  skew: 0
 --- !u!222 &1028137798
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2324,11 +2330,13 @@ MonoBehaviour:
   selector: {fileID: 963002730}
   entries:
   - button: {fileID: 1326471918}
-    wrapRect: {fileID: 0}
+    wrapRect: {fileID: 713517669}
   - button: {fileID: 550758667}
-    wrapRect: {fileID: 0}
+    wrapRect: {fileID: 1955094929}
   - button: {fileID: 1941974476}
-    wrapRect: {fileID: 0}
+    wrapRect: {fileID: 2013589542}
+  - button: {fileID: 1283658131}
+    wrapRect: {fileID: 274920880}
   startIndex: 0
   wrapAround: 1
 --- !u!4 &1272764810
@@ -2526,43 +2534,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1283658129}
   m_CullTransparentMesh: 1
---- !u!84 &1296311146
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: BackgroundCapture
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 1920
-  m_Height: 1080
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 0
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &1326471916
 GameObject:
   m_ObjectHideFlags: 0
@@ -3506,7 +3477,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 1296311146}
+  m_Texture: {fileID: 1960302704}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -3733,7 +3704,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 64
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 1296311146}
+  m_TargetTexture: {fileID: 1960302704}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -3941,7 +3912,6 @@ RectTransform:
   - {fileID: 1942038127}
   - {fileID: 1698607630}
   - {fileID: 575361565}
-  - {fileID: 963002729}
   m_Father: {fileID: 662278513}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -4476,6 +4446,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1956738992}
   m_CullTransparentMesh: 1
+--- !u!84 &1960302704
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BackgroundCapture
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 1920
+  m_Height: 1080
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 0
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &2004526424
 GameObject:
   m_ObjectHideFlags: 0

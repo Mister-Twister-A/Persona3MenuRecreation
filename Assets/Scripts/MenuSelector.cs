@@ -1,12 +1,8 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Two-triangle menu selector (white + red).
-/// - Call SetTarget(...) to move it onto a button. It copies the button's rotation, position and size,
-///   so the triangle's left apex sits on the button's left side and the two other vertices on its right side.
-/// - The red triangle pulses like a heartbeat (lub-dub), scaling around its left apex.
-/// </summary>
+
 [DisallowMultipleComponent]
 [RequireComponent(typeof(RectTransform))]
 public class MenuSelector : MonoBehaviour
@@ -16,39 +12,47 @@ public class MenuSelector : MonoBehaviour
     public UITriangle redTriangle;
 
     [Header("Follow")]
-    [Tooltip("Optional: target used when the object is enabled.")]
     public RectTransform initialTarget;
-    [Tooltip("Extra size added around the target rect (canvas units).")]
-    public Vector2 padding = new Vector2(24f, 12f);
-    [Tooltip("Higher = snappier. 0 = instant.")]
+    public bool useTextBounds = true;
+    public Vector2 relativePadding = new Vector2(0.08f, 0.15f);
+    public Vector2 absolutePadding = Vector2.zero;
     public float followSpeed = 20f;
-    [Tooltip("Keep true so it works while Time.timeScale = 0 (pause menus).")]
+
     public bool useUnscaledTime = true;
 
+    [Header("Fan (so the triangles don't cover each other)")]
+    public float whiteAngle = 5f;
+
+    public float redAngle = -5f;
+
     [Header("Heartbeat (red triangle)")]
-    [Tooltip("Seconds per full heartbeat (lub-dub).")]
+
     public float beatPeriod = 0.9f;
-    [Range(0f, 0.6f)] public float pulseAmount = 0.15f;
-    [Tooltip("Restart the beat every time the selection changes.")]
+
+    public Vector2 pulseAmount = new Vector2(0.15f, 0.2f);
+
     public bool restartBeatOnChange = true;
 
     RectTransform _rt;
+    RectTransform _parentRect;
     RectTransform _target;
+    TMP_Text _targetText;
+    readonly Vector3[] _corners = new Vector3[4];
     float _beatStart;
     bool _snapNext = true;
 
     void Awake()
     {
         _rt = (RectTransform)transform;
+        _parentRect = _rt.parent as RectTransform;
+        if (_parentRect == null)
+            Debug.LogWarning("MenuSelector must be a child of a RectTransform (e.g. a Canvas).", this);
+
         _rt.anchorMin = _rt.anchorMax = new Vector2(0.5f, 0.5f);
         _rt.pivot = new Vector2(0.5f, 0.5f);
 
-        Stretch(whiteTriangle);
-        Stretch(redTriangle);
-
-        // Scale the red triangle around its left apex, so the tip stays on the button's left side.
-        if (redTriangle != null)
-            redTriangle.rectTransform.pivot = redTriangle.pointA;
+        SetupTriangle(whiteTriangle);
+        SetupTriangle(redTriangle);
     }
 
     void OnEnable()
@@ -57,7 +61,8 @@ public class MenuSelector : MonoBehaviour
         if (initialTarget != null) SetTarget(initialTarget, true);
     }
 
-    static void Stretch(UITriangle t)
+
+    static void SetupTriangle(UITriangle t)
     {
         if (t == null) return;
         RectTransform rt = t.rectTransform;
@@ -65,16 +70,16 @@ public class MenuSelector : MonoBehaviour
         rt.anchorMax = Vector2.one;
         rt.offsetMin = Vector2.zero;
         rt.offsetMax = Vector2.zero;
+        rt.pivot = t.Centroid;
         rt.localScale = Vector3.one;
     }
 
-    // ---------- Public API ----------
-
-    /// <summary>Move the selector onto a button. Use instant = true to skip the slide.</summary>
     public void SetTarget(RectTransform target, bool instant = false)
     {
         if (target == null) return;
         _target = target;
+        _targetText = target.GetComponentInChildren<TMP_Text>();
+        if (_targetText != null) _targetText.ForceMeshUpdate();
         if (instant) _snapNext = true;
         if (restartBeatOnChange) _beatStart = Now();
     }
@@ -84,47 +89,96 @@ public class MenuSelector : MonoBehaviour
         if (selectable != null) SetTarget(selectable.transform as RectTransform, instant);
     }
 
-    // ---------- Update ----------
 
     void LateUpdate()
     {
-        if (_target != null) Follow();
-        Pulse();
+        if (_target != null && _parentRect != null) Follow();
+        Animate();
     }
 
     void Follow()
     {
-        Transform parent = _rt.parent;
-        Vector3 ps = parent != null ? parent.lossyScale : Vector3.one;
-        Vector3 ls = _target.lossyScale;
-        Rect r = _target.rect;
+        Camera targetCam = CameraFor(_target);
+        Camera selectorCam = CameraFor(_rt);
+        GetTargetCorners();
+        Vector2 bl = ToParentLocal(_corners[0], targetCam, selectorCam);
+        Vector2 tl = ToParentLocal(_corners[1], targetCam, selectorCam);
+        Vector2 tr = ToParentLocal(_corners[2], targetCam, selectorCam);
+        Vector2 br = ToParentLocal(_corners[3], targetCam, selectorCam);
 
-        // Target size converted into this selector's parent space.
+        Vector2 center = (bl + tr) * 0.5f;
+        Vector2 right = br - bl;   
+        Vector2 up = tl - bl;     
+
+        float angle = Mathf.Atan2(right.y, right.x) * Mathf.Rad2Deg;
         Vector2 size = new Vector2(
-            r.width * ls.x / Mathf.Max(0.0001f, ps.x),
-            r.height * ls.y / Mathf.Max(0.0001f, ps.y)) + padding;
-
-        Vector3 pos = _target.TransformPoint(r.center); // true center, even if the pivot isn't centered
-        Quaternion rot = _target.rotation;              // same rotation as the button
+            right.magnitude * (1f + relativePadding.x) + absolutePadding.x,
+            up.magnitude * (1f + relativePadding.y) + absolutePadding.y);
 
         float dt = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
         float k = (_snapNext || followSpeed <= 0f) ? 1f : 1f - Mathf.Exp(-followSpeed * dt);
         _snapNext = false;
 
-        _rt.position = Vector3.Lerp(_rt.position, pos, k);
-        _rt.rotation = Quaternion.Slerp(_rt.rotation, rot, k);
+        Vector3 lp = _rt.localPosition;
+        lp.x = Mathf.Lerp(lp.x, center.x, k);
+        lp.y = Mathf.Lerp(lp.y, center.y, k);
+        lp.z = 0f;
+        _rt.localPosition = lp;
+
+        float z = Mathf.LerpAngle(_rt.localEulerAngles.z, angle, k);
+        _rt.localRotation = Quaternion.Euler(0f, 0f, z);
+
         _rt.sizeDelta = Vector2.Lerp(_rt.sizeDelta, size, k);
     }
 
-    void Pulse()
+    void Animate()
     {
-        if (redTriangle == null) return;
-        float phase = Mathf.Repeat((Now() - _beatStart) / Mathf.Max(0.01f, beatPeriod), 1f);
-        float s = 1f + pulseAmount * Beat(phase);
-        redTriangle.rectTransform.localScale = new Vector3(s, s, 1f);
+        if (whiteTriangle != null)
+            whiteTriangle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, whiteAngle);
+
+        if (redTriangle != null)
+        {
+            float phase = Mathf.Repeat((Now() - _beatStart) / Mathf.Max(0.01f, beatPeriod), 1f);
+            float b = Beat(phase);
+
+            RectTransform rt = redTriangle.rectTransform;
+            rt.localRotation = Quaternion.Euler(0f, 0f, redAngle);
+            rt.localScale = new Vector3(1f + pulseAmount.x * b, 1f + pulseAmount.y * b, 1f);
+        }
+    }
+    void GetTargetCorners()
+    {
+        if (useTextBounds && _targetText != null)
+        {
+            Bounds b = _targetText.textBounds;
+            if (b.size.x > 0.001f && b.size.y > 0.001f)
+            {
+                Transform t = _targetText.transform;
+                _corners[0] = t.TransformPoint(new Vector3(b.min.x, b.min.y, 0f));
+                _corners[1] = t.TransformPoint(new Vector3(b.min.x, b.max.y, 0f));
+                _corners[2] = t.TransformPoint(new Vector3(b.max.x, b.max.y, 0f));
+                _corners[3] = t.TransformPoint(new Vector3(b.max.x, b.min.y, 0f));
+                return;
+            }
+        }
+        _target.GetWorldCorners(_corners);
     }
 
-    // Two quick bumps per cycle: a strong "lub" and a softer "dub".
+    Vector2 ToParentLocal(Vector3 worldPoint, Camera fromCam, Camera toCam)
+    {
+        Vector2 screen = RectTransformUtility.WorldToScreenPoint(fromCam, worldPoint);
+        Vector2 local;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(_parentRect, screen, toCam, out local);
+        return local;
+    }
+    static Camera CameraFor(Component c)
+    {
+        Canvas canvas = c.GetComponentInParent<Canvas>();
+        if (canvas == null) return null;
+        canvas = canvas.rootCanvas;
+        if (canvas.renderMode == RenderMode.ScreenSpaceOverlay) return null;
+        return canvas.worldCamera != null ? canvas.worldCamera : Camera.main;
+    }
     static float Beat(float p)
     {
         return Mathf.Max(Bump(p, 0.10f, 0.06f), 0.65f * Bump(p, 0.30f, 0.07f));
