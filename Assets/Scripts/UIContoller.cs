@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using UnityEngine.UI;
 
@@ -9,8 +10,6 @@ public class UIContoller : MonoBehaviour
     public class MenuEntry
     {
         public Button button;
-
-        [Tooltip("Rect the selector wraps, e.g. the label. Leave empty to use the button's own rect.")]
         public RectTransform wrapRect;
     }
 
@@ -23,6 +22,8 @@ public class UIContoller : MonoBehaviour
     [SerializeField] private int startIndex = 0;
     [SerializeField] private bool wrapAround = true;
 
+    [Header("Screens")]
+    [SerializeField] private GameObject mainMenu;
     // Pointer to the current button.
     private int currentIndex = -1;
 
@@ -38,6 +39,11 @@ public class UIContoller : MonoBehaviour
             Debug.Log("pressed");
             startDirector.time = 0;
             startDirector.Play();
+        }
+
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            if (currentIndex == 0) WaveTransition.Instance.Go(mainMenu,mainMenu);
         }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(+1);
