@@ -13,8 +13,9 @@ public class UIContoller : MonoBehaviour
         public RectTransform wrapRect;
     }
 
-    [Header("Intro")]
+    [Header("Directors")]
     [SerializeField] private PlayableDirector startDirector;
+    [SerializeField] private PlayableDirector skillDirector;
 
     [Header("Menu")]
     [SerializeField] private MenuSelector selector;
@@ -24,6 +25,7 @@ public class UIContoller : MonoBehaviour
 
     [Header("Screens")]
     [SerializeField] private GameObject mainMenu;
+    [SerializeField] private GameObject skillMenu;
     // Pointer to the current button.
     private int currentIndex = -1;
 
@@ -43,7 +45,10 @@ public class UIContoller : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.E))
         {
-            if (currentIndex == 0) WaveTransition.Instance.Go(mainMenu,mainMenu);
+            if (currentIndex == 0) {
+                WaveTransition.Instance.Go(mainMenu,skillMenu);
+                skillDirector.Play();
+            }
         }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(+1);
