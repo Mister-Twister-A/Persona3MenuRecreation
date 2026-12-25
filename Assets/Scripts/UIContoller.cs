@@ -13,6 +13,13 @@ public class UIContoller : MonoBehaviour
         public RectTransform wrapRect;
     }
 
+    private enum UIScreen
+    {
+        Main,
+        Skill,
+        None,
+    }
+
     [Header("Directors")]
     [SerializeField] private PlayableDirector startDirector;
     [SerializeField] private PlayableDirector skillDirector;
@@ -23,11 +30,21 @@ public class UIContoller : MonoBehaviour
     [SerializeField] private int startIndex = 0;
     [SerializeField] private bool wrapAround = true;
 
+    [Header("Skill Menu")]
+    [SerializeField] private SkillSelector skillSelector;
+    [SerializeField] private SkillSlot[] skillSlots;
+
+    
+
     [Header("Screens")]
     [SerializeField] private GameObject mainMenu;
     [SerializeField] private GameObject skillMenu;
+
+
+    private UIScreen curScreen = UIScreen.None;
     // Pointer to the current button.
     private int currentIndex = -1;
+    private int skillIndex = 0;
 
     private void Start()
     {
@@ -36,9 +53,15 @@ public class UIContoller : MonoBehaviour
 
     void Update()
     {
+        if(curScreen == UIScreen.Skill)
+        {
+            UpdateSkill();
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.Q))
         {
             Debug.Log("pressed");
+            curScreen = UIScreen.Main;
             startDirector.time = 0;
             startDirector.Play();
         }
@@ -47,14 +70,48 @@ public class UIContoller : MonoBehaviour
         {
             WaveTransition.Instance.Go(mainMenu, skillMenu, () =>
             {
+                SetSkillIndex(0, true);
                 skillDirector.time = 0;
                 skillDirector.Play();
             });
+            curScreen = UIScreen.Skill;
         }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(+1);
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Move(-1);
-        if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.Space)) Confirm();
+    }
+
+    private void UpdateSkill()
+    {
+        if (WaveTransition.Instance.IsTransitioning) return;
+
+        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MoveSkill(+1);
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MoveSkill(-1);
+    }
+
+    private void MoveSkill(int step)
+    {
+        int count = skillSlots.Length;
+        if (count == 0) return;
+
+        int i = skillIndex + step;
+
+        if (wrapAround) i = (i % count + count) % count;
+        else if (i < 0 || i >= count) return;
+
+        SetSkillIndex(i);
+    }
+
+    private void SetSkillIndex(int index, bool instant = false)
+    {
+        if (index < 0 || index >= skillSlots.Length) return;
+
+        skillIndex = index;
+
+        for (int i = 0; i < skillSlots.Length; i++)
+            skillSlots[i].SetSelected(i == index);
+
+        skillSelector.SetTarget(skillSlots[index].Rect, instant);
     }
 
     // Moves the pointer and puts the selector on the new button.
@@ -95,10 +152,4 @@ public class UIContoller : MonoBehaviour
         }
     }
 
-    private void Confirm()
-    {
-        if (currentIndex < 0) return;
-        Button b = entries[currentIndex].button;
-        if (b != null && b.IsInteractable()) b.onClick.Invoke();
-    }
 }
