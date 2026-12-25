@@ -43,12 +43,13 @@ public class UIContoller : MonoBehaviour
             startDirector.Play();
         }
 
-        if (Input.GetKeyDown(KeyCode.E))
+        if (Input.GetKeyDown(KeyCode.E) && currentIndex == 0 && mainMenu.activeSelf && !WaveTransition.Instance.IsTransitioning)
         {
-            if (currentIndex == 0) {
-                WaveTransition.Instance.Go(mainMenu,skillMenu);
+            WaveTransition.Instance.Go(mainMenu, skillMenu, () =>
+            {
+                skillDirector.time = 0;
                 skillDirector.Play();
-            }
+            });
         }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(+1);

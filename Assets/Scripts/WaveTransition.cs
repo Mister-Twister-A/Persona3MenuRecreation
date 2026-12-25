@@ -34,13 +34,13 @@ public class WaveTransition : MonoBehaviour
         overlay.gameObject.SetActive(false);
     }
 
-    public void Go(GameObject from, GameObject to)
+    public void Go(GameObject from, GameObject to, System.Action onSwap = null)
     {
         if (IsTransitioning) return;
-        StartCoroutine(Run(from, to));
+        StartCoroutine(Run(from, to, onSwap));
     }
 
-    private IEnumerator Run(GameObject from, GameObject to)
+    private IEnumerator Run(GameObject from, GameObject to, System.Action onSwap)
     {
         IsTransitioning = true;
 
@@ -82,14 +82,20 @@ public class WaveTransition : MonoBehaviour
         overlay.gameObject.SetActive(true);
         from.SetActive(false);
         to.SetActive(true);
+        onSwap?.Invoke();
         toGroup.interactable = false; toGroup.blocksRaycasts = false;
 
         // 2) + 3) + 4) Blob 1 grows (distorted old render), blob 2 follows (reveals new screen)
         float total = secondBlobDelay + blobDuration;
         float t = 0f;
+        bool revealed = false;
         while (t < total)
         {
             t += Time.unscaledDeltaTime;
+            if (!revealed && t >= secondBlobDelay)
+            {
+                revealed = true;
+            }
             float n1 = Mathf.Clamp01(t / blobDuration);
             float n2 = Mathf.Clamp01((t - secondBlobDelay) / blobDuration);
 
