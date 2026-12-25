@@ -25,7 +25,7 @@ MonoBehaviour:
     m_Start: 0
     m_ClipIn: 0
     m_Asset: {fileID: -2288913038659867383}
-    m_Duration: 2
+    m_Duration: 7.7
     m_TimeScale: 1
     m_ParentTrack: {fileID: -7157570344534376536}
     m_EaseInDuration: 0
@@ -115,10 +115,10 @@ MonoBehaviour:
   m_Children: []
   m_Clips:
   - m_Version: 1
-    m_Start: 0.5666666666666667
+    m_Start: 0.48333333333333334
     m_ClipIn: 0
     m_Asset: {fileID: -1987325092548339891}
-    m_Duration: 1.4333333333333333
+    m_Duration: 7.216666666666667
     m_TimeScale: 1
     m_ParentTrack: {fileID: -5685380448774823644}
     m_EaseInDuration: 0
@@ -235,7 +235,7 @@ MonoBehaviour:
     m_Start: 0
     m_ClipIn: 0
     m_Asset: {fileID: 4066510318355128384}
-    m_Duration: 2
+    m_Duration: 7.7
     m_TimeScale: 1
     m_ParentTrack: {fileID: -1353257150573167745}
     m_EaseInDuration: 0
