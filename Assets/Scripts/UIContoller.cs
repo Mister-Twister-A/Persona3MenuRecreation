@@ -45,6 +45,7 @@ public class UIContoller : MonoBehaviour
     // Pointer to the current button.
     private int currentIndex = -1;
     private int skillIndex = 0;
+    private bool Transitioning => WaveTransition.Instance.IsTransitioning || CircleTransition.Instance.IsTransitioning;
 
     private void Start()
     {
@@ -84,6 +85,15 @@ public class UIContoller : MonoBehaviour
     private void UpdateSkill()
     {
         if (WaveTransition.Instance.IsTransitioning) return;
+        if (Input.GetKeyDown(KeyCode.Escape))
+        {
+            CircleTransition.Instance.Go(skillMenu, mainMenu, () => {
+                SetIndex(currentIndex, true);
+                skillDirector.Stop();
+            });
+            curScreen = UIScreen.Main;
+            return;
+        }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MoveSkill(+1);
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MoveSkill(-1);
