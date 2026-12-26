@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Playables;
@@ -40,7 +41,9 @@ public class UIContoller : MonoBehaviour
     [SerializeField] private float listSpeed = 15f;
     [SerializeField] private SkillCard[] cards;          // the 2 cards
     [SerializeField] private SkillSlot[] cardSlots;      // same 2 objects, same order
-    [SerializeField] private SkillSelector cardSelector; // second red rectangle
+    [SerializeField] private SkillSelector cardSelector; 
+    [SerializeField] private TMP_Text skillInfoBox; 
+
 
     [Header("Screens")]
     [SerializeField] private GameObject mainMenu;
@@ -144,7 +147,6 @@ public class UIContoller : MonoBehaviour
 
         if (wrapAround) i = (i % count + count) % count;
         else if (i < 0 || i >= count) return;
-
         SetSkillIndex(i);
     }
 
@@ -158,8 +160,10 @@ public class UIContoller : MonoBehaviour
             skillSlots[i].SetSelected(i == index);
 
         SkillData[] skills = skillSlots[index].skills;
-        for (int i = 0; i < cards.Length && i < skills.Length; i++)
+        
+        for (int i = 0; i < cards.Length && i < skills.Length; i++){
             cards[i].Show(skills[i]);
+        }
 
         skillSelector.SetTarget(skillSlots[index].Rect, instant);
     }
@@ -167,6 +171,7 @@ public class UIContoller : MonoBehaviour
     private void OpenOptions()
     {
         inOptions = true;
+        skillInfoBox.gameObject.SetActive(true);
         cardSelector.gameObject.SetActive(true);
         SetOptionIndex(0, true);
     }
@@ -175,7 +180,7 @@ public class UIContoller : MonoBehaviour
     {
         inOptions = false;
         cardSelector.gameObject.SetActive(false);
-
+        skillInfoBox.gameObject.SetActive(false);
         foreach (SkillSlot slot in cardSlots)
             slot.SetSelected(false);
     }
@@ -183,10 +188,9 @@ public class UIContoller : MonoBehaviour
     private void SetOptionIndex(int index, bool instant = false)
     {
         optionIndex = index;
-
+        skillInfoBox.text = skillSlots[skillIndex].skills[optionIndex].desc;
         for (int i = 0; i < cardSlots.Length; i++)
             cardSlots[i].SetSelected(i == index);
-
         cardSelector.SetTarget(cardSlots[index].Rect, instant);
     }
 
