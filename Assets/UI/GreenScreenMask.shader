@@ -70,6 +70,7 @@ Shader "UI/GreenScreenMask"
             sampler2D _MainTex;
             float4 _MainTex_TexelSize;
             sampler2D _BackgroundCapture;   // all backgrounds, rendered by BackgroundCapture.cs
+            float4 _BackgroundTintInv; // 0 = no tint
             fixed4 _Color;
             float4 _ClipRect;
             float _Threshold, _Smoothness, _Spill, _SpillWidth;
@@ -115,6 +116,7 @@ Shader "UI/GreenScreenMask"
                 // Everything the backgrounds look like at this screen position
                 float2 suv = i.screenPos.xy / i.screenPos.w;
                 fixed4 bg = tex2D(_BackgroundCapture, suv);
+                bg.rgb *= 1 - _BackgroundTintInv.rgb;
 
                 fixed4 col;
                 col.rgb = lerp(sprite.rgb, bg.rgb, key);

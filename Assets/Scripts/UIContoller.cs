@@ -34,7 +34,13 @@ public class UIContoller : MonoBehaviour
     [SerializeField] private SkillSelector skillSelector;
     [SerializeField] private SkillSlot[] skillSlots;
 
-    
+    [Header("Skill Options")]
+    [SerializeField] private RectTransform skillList;    // parent of the skill buttons
+    [SerializeField] private Vector2 listShift = new Vector2(-150f, 0f);
+    [SerializeField] private float listSpeed = 15f;
+    [SerializeField] private SkillCard[] cards;          // the 2 cards
+    [SerializeField] private SkillSlot[] cardSlots;      // same 2 objects, same order
+    [SerializeField] private SkillSelector cardSelector; // second red rectangle
 
     [Header("Screens")]
     [SerializeField] private GameObject mainMenu;
@@ -45,7 +51,15 @@ public class UIContoller : MonoBehaviour
     // Pointer to the current button.
     private int currentIndex = -1;
     private int skillIndex = 0;
+    private int optionIndex = 0;
+    private bool inOptions;
+    private Vector2 listHome;
     private bool Transitioning => WaveTransition.Instance.IsTransitioning || CircleTransition.Instance.IsTransitioning;
+
+    private void Awake()
+    {
+        listHome = skillList.anchoredPosition;
+    }
 
     private void Start()
     {
@@ -67,11 +81,14 @@ public class UIContoller : MonoBehaviour
             startDirector.Play();
         }
 
-        if (Input.GetKeyDown(KeyCode.E) && currentIndex == 0 && mainMenu.activeSelf && !WaveTransition.Instance.IsTransitioning)
+        if (Input.GetKeyDown(KeyCode.E) && currentIndex == 0 && mainMenu.activeSelf && !Transitioning)
         {
             WaveTransition.Instance.Go(mainMenu, skillMenu, () =>
             {
                 SetSkillIndex(0, true);
+                CloseOptions();
+                startDirector.Stop();
+                skillList.anchoredPosition = listHome;
                 skillDirector.time = 0;
                 skillDirector.Play();
             });
@@ -84,19 +101,38 @@ public class UIContoller : MonoBehaviour
 
     private void UpdateSkill()
     {
-        if (WaveTransition.Instance.IsTransitioning) return;
-        if (Input.GetKeyDown(KeyCode.Escape))
+        Vector2 goal = inOptions ? listHome + listShift : listHome;
+        skillList.anchoredPosition = Vector2.Lerp(skillList.anchoredPosition, goal,
+            1f - Mathf.Exp(-listSpeed * Time.unscaledDeltaTime));
+
+        if (Transitioning) return;
+
+        int step = 0;
+        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) step = 1;
+        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) step = -1;
+
+        bool confirm = Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter);
+        bool escape = Input.GetKeyDown(KeyCode.Escape);
+
+        if (inOptions)
         {
-            CircleTransition.Instance.Go(skillMenu, mainMenu, () => {
+            if (escape || Input.GetKeyDown(KeyCode.Backspace)) CloseOptions();
+            else if (step != 0) SetOptionIndex((optionIndex + step + cardSlots.Length) % cardSlots.Length);
+            else if (confirm) Debug.Log("Picked " + skillSlots[skillIndex].skills[optionIndex].skillName);
+            return;
+        }
+
+        if (escape)
+        {
+            CircleTransition.Instance.Go(skillMenu, mainMenu, () =>
+            {
                 SetIndex(currentIndex, true);
                 skillDirector.Stop();
             });
             curScreen = UIScreen.Main;
-            return;
         }
-
-        if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) MoveSkill(+1);
-        if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) MoveSkill(-1);
+        else if (confirm) OpenOptions();
+        else if (step != 0) MoveSkill(step);
     }
 
     private void MoveSkill(int step)
@@ -121,7 +157,37 @@ public class UIContoller : MonoBehaviour
         for (int i = 0; i < skillSlots.Length; i++)
             skillSlots[i].SetSelected(i == index);
 
+        SkillData[] skills = skillSlots[index].skills;
+        for (int i = 0; i < cards.Length && i < skills.Length; i++)
+            cards[i].Show(skills[i]);
+
         skillSelector.SetTarget(skillSlots[index].Rect, instant);
+    }
+
+    private void OpenOptions()
+    {
+        inOptions = true;
+        cardSelector.gameObject.SetActive(true);
+        SetOptionIndex(0, true);
+    }
+
+    private void CloseOptions()
+    {
+        inOptions = false;
+        cardSelector.gameObject.SetActive(false);
+
+        foreach (SkillSlot slot in cardSlots)
+            slot.SetSelected(false);
+    }
+
+    private void SetOptionIndex(int index, bool instant = false)
+    {
+        optionIndex = index;
+
+        for (int i = 0; i < cardSlots.Length; i++)
+            cardSlots[i].SetSelected(i == index);
+
+        cardSelector.SetTarget(cardSlots[index].Rect, instant);
     }
 
     // Moves the pointer and puts the selector on the new button.

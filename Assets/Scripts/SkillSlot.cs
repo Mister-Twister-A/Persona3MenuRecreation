@@ -7,23 +7,37 @@ public class SkillSlot : MonoBehaviour
 {
     [SerializeField] private Color normalBackground = Color.black;
     [SerializeField] private Color selectedBackground = Color.white;
-    [SerializeField] private Color normalText = Color.white;
     [SerializeField] private Color selectedText = Color.black;
+
+    public SkillData[] skills = new SkillData[2];
+
 
     private Image background;
     private TMP_Text[] texts;
+    
+    private Color[] originalTextColors;
 
     public RectTransform Rect => (RectTransform)transform;
 
     public void SetSelected(bool selected)
     {
-        // Cached here because the skill menu may start inactive.
-        if (background == null) background = GetComponent<Image>();
-        if (texts == null) texts = GetComponentsInChildren<TMP_Text>(true);
+        if (texts == null) Cache();
 
         background.color = selected ? selectedBackground : normalBackground;
 
-        foreach (TMP_Text text in texts)
-            text.color = selected ? selectedText : normalText;
+        for (int i = 0; i < texts.Length; i++){
+            if (texts[i].gameObject.name == "cost") continue;
+            texts[i].color = selected ? selectedText : originalTextColors[i];
+        }
+    }
+
+    private void Cache()
+    {
+        background = GetComponent<Image>();
+        texts = GetComponentsInChildren<TMP_Text>(true);
+        originalTextColors = new Color[texts.Length];
+
+        for (int i = 0; i < texts.Length; i++)
+            originalTextColors[i] = texts[i].color;
     }
 }
