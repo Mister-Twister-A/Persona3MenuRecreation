@@ -36,11 +36,11 @@ public class UIContoller : MonoBehaviour
     [SerializeField] private SkillSlot[] skillSlots;
 
     [Header("Skill Options")]
-    [SerializeField] private RectTransform skillList;    // parent of the skill buttons
+    [SerializeField] private RectTransform skillList;    
     [SerializeField] private Vector2 listShift = new Vector2(-150f, 0f);
     [SerializeField] private float listSpeed = 15f;
-    [SerializeField] private SkillCard[] cards;          // the 2 cards
-    [SerializeField] private SkillSlot[] cardSlots;      // same 2 objects, same order
+    [SerializeField] private SkillCard[] cards;          
+    [SerializeField] private SkillSlot[] cardSlots;      
     [SerializeField] private SkillSelector cardSelector; 
     [SerializeField] private TMP_Text skillInfoBox; 
 
@@ -194,7 +194,6 @@ public class UIContoller : MonoBehaviour
         cardSelector.SetTarget(cardSlots[index].Rect, instant);
     }
 
-    // Moves the pointer and puts the selector on the new button.
     private void SetIndex(int index, bool instant = false)
     {
         if (entries == null || index < 0 || index >= entries.Length) return;
