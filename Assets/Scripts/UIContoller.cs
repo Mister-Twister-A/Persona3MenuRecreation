@@ -124,11 +124,21 @@ public class UIContoller : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Move(-1);
     }
 
+    // Holds the intro on its last frame instead of letting it replay.
+    private void RestoreMainMenu()
+    {
+        startDirector.extrapolationMode = DirectorWrapMode.Hold;
+        startDirector.time = startDirector.duration;
+        startDirector.Play();
+        startDirector.Evaluate();
+        SetIndex(currentIndex, true);
+    }
+
     private void UpdateItem()
     {
         if (Transitioning || itemMenu.Tick()) return;
 
-        CircleTransition.Instance.Go(itemScreen, mainMenu, () => SetIndex(currentIndex, true));
+        CircleTransition.Instance.Go(itemScreen, mainMenu, RestoreMainMenu);
         curScreen = UIScreen.Main;
     }
 
@@ -159,8 +169,8 @@ public class UIContoller : MonoBehaviour
         {
             CircleTransition.Instance.Go(skillMenu, mainMenu, () =>
             {
-                SetIndex(currentIndex, true);
                 skillDirector.Stop();
+                RestoreMainMenu();
             });
             curScreen = UIScreen.Main;
         }

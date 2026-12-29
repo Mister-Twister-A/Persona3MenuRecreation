@@ -1105,43 +1105,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 113382790}
   m_CullTransparentMesh: 1
---- !u!84 &181488191
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: BackgroundCapture
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 1920
-  m_Height: 1080
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 0
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &183012000
 GameObject:
   m_ObjectHideFlags: 0
@@ -3013,6 +2976,7 @@ GameObject:
   - component: {fileID: 344006536}
   - component: {fileID: 344006535}
   - component: {fileID: 344006534}
+  - component: {fileID: 344006537}
   m_Layer: 5
   m_Name: image_fall_start
   m_TagString: Untagged
@@ -3099,6 +3063,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 344006532}
   m_CullTransparentMesh: 1
+--- !u!114 &344006537
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 344006532}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 536562be47268e866848136b944aaf06, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIFloat
+  maxDistance: 50
+  speed: 0.3
+  ignoreTimeScale: 1
 --- !u!1 &359202614
 GameObject:
   m_ObjectHideFlags: 0
@@ -3334,6 +3313,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 381193994}
   m_CullTransparentMesh: 1
+--- !u!84 &382295332
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BackgroundCapture
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 1920
+  m_Height: 1080
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 0
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -5806,7 +5822,7 @@ MonoBehaviour:
   centerB: {x: 0.72, y: 0.66}
   wobble: 0.03
   rimWidth: 0.012
-  rimColor: {r: 0, g: 0.85, b: 1, a: 1}
+  rimColor: {r: 0, g: 0.85, b: 1, a: 0}
 --- !u!1 &670018039
 GameObject:
   m_ObjectHideFlags: 0
@@ -11713,8 +11729,10 @@ MonoBehaviour:
   - {fileID: 559597303}
   - {fileID: 329602034}
   cardSelector: {fileID: 1875553743}
+  skillInfoBox: {fileID: 858028904}
   itemMenu: {fileID: 879927974}
   itemScreen: {fileID: 879927972}
+  itemEntryIndex: 1
   mainMenu: {fileID: 1849926120}
   skillMenu: {fileID: 1939045566}
 --- !u!4 &1272764810
@@ -14697,7 +14715,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 181488191}
+  m_Texture: {fileID: 382295332}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -16171,7 +16189,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 64
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 181488191}
+  m_TargetTexture: {fileID: 382295332}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
