@@ -9,4 +9,7 @@ public class SkillData
     public string desc;
     public int cost;
 
+    public int section; // !!!! used only for items, beacause I was lazy to make another class
+    public bool useable; // !!!! used only for items, beacause I was lazy to make another class
+
 }

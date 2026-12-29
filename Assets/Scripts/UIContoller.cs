@@ -18,6 +18,7 @@ public class UIContoller : MonoBehaviour
     {
         Main,
         Skill,
+        Item,
         None,
     }
 
@@ -36,14 +37,18 @@ public class UIContoller : MonoBehaviour
     [SerializeField] private SkillSlot[] skillSlots;
 
     [Header("Skill Options")]
-    [SerializeField] private RectTransform skillList;    
+    [SerializeField] private RectTransform skillList;    // parent of the skill buttons
     [SerializeField] private Vector2 listShift = new Vector2(-150f, 0f);
     [SerializeField] private float listSpeed = 15f;
-    [SerializeField] private SkillCard[] cards;          
-    [SerializeField] private SkillSlot[] cardSlots;      
-    [SerializeField] private SkillSelector cardSelector; 
-    [SerializeField] private TMP_Text skillInfoBox; 
+    [SerializeField] private SkillCard[] cards;          // the 2 cards
+    [SerializeField] private SkillSlot[] cardSlots;      // same 2 objects, same order
+    [SerializeField] private SkillSelector cardSelector; // second red rectangle
+    [SerializeField] private TMP_Text skillInfoBox;      // description of the selected card
 
+    [Header("Item Menu")]
+    [SerializeField] private ItemMenu itemMenu;
+    [SerializeField] private GameObject itemScreen;
+    [SerializeField] private int itemEntryIndex = 1;     // main menu button that opens items
 
     [Header("Screens")]
     [SerializeField] private GameObject mainMenu;
@@ -76,6 +81,11 @@ public class UIContoller : MonoBehaviour
             UpdateSkill();
             return;
         }
+        if (curScreen == UIScreen.Item)
+        {
+            UpdateItem();
+            return;
+        }
         if (Input.GetKeyDown(KeyCode.Q))
         {
             Debug.Log("pressed");
@@ -96,10 +106,30 @@ public class UIContoller : MonoBehaviour
                 skillDirector.Play();
             });
             curScreen = UIScreen.Skill;
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.E) && currentIndex == itemEntryIndex && mainMenu.activeSelf && !Transitioning)
+        {
+            WaveTransition.Instance.Go(mainMenu, itemScreen, () =>
+            {
+                startDirector.Stop();
+                itemMenu.Open();
+            });
+            curScreen = UIScreen.Item;
+            return;
         }
 
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) Move(+1);
         if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W)) Move(-1);
+    }
+
+    private void UpdateItem()
+    {
+        if (Transitioning || itemMenu.Tick()) return;
+
+        CircleTransition.Instance.Go(itemScreen, mainMenu, () => SetIndex(currentIndex, true));
+        curScreen = UIScreen.Main;
     }
 
     private void UpdateSkill()
@@ -147,6 +177,7 @@ public class UIContoller : MonoBehaviour
 
         if (wrapAround) i = (i % count + count) % count;
         else if (i < 0 || i >= count) return;
+
         SetSkillIndex(i);
     }
 
@@ -160,10 +191,8 @@ public class UIContoller : MonoBehaviour
             skillSlots[i].SetSelected(i == index);
 
         SkillData[] skills = skillSlots[index].skills;
-        
-        for (int i = 0; i < cards.Length && i < skills.Length; i++){
+        for (int i = 0; i < cards.Length && i < skills.Length; i++)
             cards[i].Show(skills[i]);
-        }
 
         skillSelector.SetTarget(skillSlots[index].Rect, instant);
     }
@@ -181,6 +210,7 @@ public class UIContoller : MonoBehaviour
         inOptions = false;
         cardSelector.gameObject.SetActive(false);
         skillInfoBox.gameObject.SetActive(false);
+
         foreach (SkillSlot slot in cardSlots)
             slot.SetSelected(false);
     }
@@ -189,11 +219,14 @@ public class UIContoller : MonoBehaviour
     {
         optionIndex = index;
         skillInfoBox.text = skillSlots[skillIndex].skills[optionIndex].desc;
+
         for (int i = 0; i < cardSlots.Length; i++)
             cardSlots[i].SetSelected(i == index);
+
         cardSelector.SetTarget(cardSlots[index].Rect, instant);
     }
 
+    // Moves the pointer and puts the selector on the new button.
     private void SetIndex(int index, bool instant = false)
     {
         if (entries == null || index < 0 || index >= entries.Length) return;
