@@ -40,12 +40,14 @@ public class UITriangle : MaskableGraphic
 
     public override bool Raycast(Vector2 sp, Camera eventCamera) { return false; }
 
+    
+#if UNITY_EDITOR
     protected override void Reset()
     {
         base.Reset();
         raycastTarget = false;
     }
-
+#endif
 #if UNITY_EDITOR
     protected override void OnValidate()
     {

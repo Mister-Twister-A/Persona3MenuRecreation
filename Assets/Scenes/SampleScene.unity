@@ -3313,43 +3313,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 381193994}
   m_CullTransparentMesh: 1
---- !u!84 &382295332
-RenderTexture:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: BackgroundCapture
-  m_ImageContentsHash:
-    serializedVersion: 2
-    Hash: 00000000000000000000000000000000
-  m_IsAlphaChannelOptional: 0
-  serializedVersion: 6
-  m_Width: 1920
-  m_Height: 1080
-  m_AntiAliasing: 1
-  m_MipCount: -1
-  m_DepthStencilFormat: 0
-  m_ColorFormat: 4
-  m_MipMap: 0
-  m_GenerateMips: 1
-  m_SRGB: 1
-  m_UseDynamicScale: 0
-  m_UseDynamicScaleExplicit: 0
-  m_BindMS: 0
-  m_EnableCompatibleFormat: 1
-  m_EnableRandomWrite: 0
-  m_TextureSettings:
-    serializedVersion: 2
-    m_FilterMode: 1
-    m_Aniso: 1
-    m_MipBias: 0
-    m_WrapU: 1
-    m_WrapV: 1
-    m_WrapW: 1
-  m_Dimension: 2
-  m_VolumeDepth: 1
-  m_ShadowSamplingMode: 2
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -5602,7 +5565,7 @@ MonoBehaviour:
     m_Top: 0
     m_Bottom: 0
   m_ChildAlignment: 0
-  m_Spacing: -42.58
+  m_Spacing: -31.8
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 1
   m_ChildControlWidth: 1
@@ -8946,13 +8909,67 @@ MonoBehaviour:
   - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
     skillName: test 1
     desc: test 1
-    cost: 0
+    cost: 3
     section: 0
     useable: 1
   - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
     skillName: test 2
     desc: 
-    cost: 0
+    cost: 2
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: test 3
+    desc: 
+    cost: 1
+    section: 0
+    useable: 1
+  - icon: {fileID: 2094934349, guid: bc515ede6dffb5258859f8d4dd20159c, type: 3}
+    skillName: last
+    desc: 
+    cost: 1
     section: 0
     useable: 1
   itemPrefab: {fileID: 4753090000972826851, guid: 08a99714a6dbe33278074bfd65416195, type: 3}
@@ -8979,6 +8996,8 @@ MonoBehaviour:
   - Section 4
   previousKey: 108
   nextKey: 114
+  repeatDelay: 0.35
+  repeatInterval: 0.08
 --- !u!1 &928020370
 GameObject:
   m_ObjectHideFlags: 0
@@ -11217,7 +11236,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 471, y: -27}
-  m_SizeDelta: {x: 674.7, y: 609.4}
+  m_SizeDelta: {x: 801.2, y: 609.4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1190119018
 MonoBehaviour:
@@ -14715,7 +14734,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 382295332}
+  m_Texture: {fileID: 1964602097}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -16189,7 +16208,7 @@ Camera:
     serializedVersion: 2
     m_Bits: 64
   m_RenderingPath: -1
-  m_TargetTexture: {fileID: 382295332}
+  m_TargetTexture: {fileID: 1964602097}
   m_TargetDisplay: 0
   m_TargetEye: 3
   m_HDR: 1
@@ -17252,7 +17271,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: -8.6
@@ -18897,6 +18916,43 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1961393363}
   m_CullTransparentMesh: 1
+--- !u!84 &1964602097
+RenderTexture:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: BackgroundCapture
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 6
+  m_Width: 1920
+  m_Height: 1080
+  m_AntiAliasing: 1
+  m_MipCount: -1
+  m_DepthStencilFormat: 0
+  m_ColorFormat: 4
+  m_MipMap: 0
+  m_GenerateMips: 1
+  m_SRGB: 1
+  m_UseDynamicScale: 0
+  m_UseDynamicScaleExplicit: 0
+  m_BindMS: 0
+  m_EnableCompatibleFormat: 1
+  m_EnableRandomWrite: 0
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 1
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_Dimension: 2
+  m_VolumeDepth: 1
+  m_ShadowSamplingMode: 2
 --- !u!1 &1965026570
 GameObject:
   m_ObjectHideFlags: 0

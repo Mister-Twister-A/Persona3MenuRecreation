@@ -25,6 +25,13 @@ public class ItemMenu : MonoBehaviour
     [SerializeField] private KeyCode previousKey = KeyCode.L;
     [SerializeField] private KeyCode nextKey = KeyCode.R;
 
+    [Header("Hold to scroll")]
+    [SerializeField] private float repeatDelay = 0.35f;    // wait before repeating
+    [SerializeField] private float repeatInterval = 0.08f; // time between steps
+
+    private int heldDirection;
+    private float nextRepeat;
+
     private class Entry
     {
         public SkillData data;
@@ -69,12 +76,34 @@ public class ItemMenu : MonoBehaviour
 
         if (escape) return false;
 
+        int repeat = HeldStep();
+
         if (Input.GetKeyDown(previousKey)) SetSection(Wrap(section - 1, SectionCount));
         else if (Input.GetKeyDown(nextKey)) SetSection(Wrap(section + 1, SectionCount));
-        else if (step != 0 && visible.Count > 0) SetItem(Wrap(itemIndex + step, visible.Count));
+        else if (repeat != 0 && visible.Count > 0) SetItem(Wrap(itemIndex + repeat, visible.Count));
         else if (confirm && visible.Count > 0 && visible[itemIndex].data.useable) OpenCharacters();
 
         return true;
+    }
+
+    // 1 or -1 on the first press, then again at intervals while held.
+    private int HeldStep()
+    {
+        int direction = 0;
+        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S)) direction = 1;
+        else if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W)) direction = -1;
+
+        if (direction != heldDirection)
+        {
+            heldDirection = direction;
+            nextRepeat = Time.unscaledTime + repeatDelay;
+            return direction;
+        }
+
+        if (direction == 0 || Time.unscaledTime < nextRepeat) return 0;
+
+        nextRepeat = Time.unscaledTime + repeatInterval;
+        return direction;
     }
 
     private static int Wrap(int i, int count) => (i + count) % count;
@@ -156,6 +185,7 @@ public class ItemMenu : MonoBehaviour
     private void CloseCharacters()
     {
         pickingCharacter = false;
+        heldDirection = 0;
         characterSelector.gameObject.SetActive(false);
 
         foreach (SkillSlot c in characters)
