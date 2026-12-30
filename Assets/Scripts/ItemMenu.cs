@@ -12,6 +12,7 @@ public class ItemMenu : MonoBehaviour
     [SerializeField] private SkillCard itemPrefab;       // needs SkillSlot too
     [SerializeField] private ScrollRect scroll;
     [SerializeField] private SkillSelector itemSelector; // child of the scroll Content
+    [SerializeField] private TMP_Text itemsInfoBox;
 
     [Header("Characters")]
     [SerializeField] private SkillSlot[] characters;
@@ -20,6 +21,7 @@ public class ItemMenu : MonoBehaviour
     [Header("Sections")]
     [SerializeField] private RectTransform[] sectionDots;
     [SerializeField] private RectTransform sectionMarker; // the gray O
+    [SerializeField] private Vector3 sectionMarkerOffset;
     [SerializeField] private TMP_Text sectionTitle;       // optional
     [SerializeField] private string[] sectionNames = new string[SectionCount];
     [SerializeField] private KeyCode previousKey = KeyCode.L;
@@ -56,7 +58,7 @@ public class ItemMenu : MonoBehaviour
     // Returns false when the player wants to leave the screen.
     public bool Tick()
     {
-        sectionMarker.position = sectionDots[section].position;
+        sectionMarker.position = sectionDots[section].position + sectionMarkerOffset;
 
         int step = 0;
         if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S)) step = 1;
@@ -123,15 +125,27 @@ public class ItemMenu : MonoBehaviour
 
     private void SetSection(int index)
     {
+        
         section = index;
         visible.Clear();
 
-        foreach (Entry e in all)
+        if(index == 0)
         {
-            bool show = e.data.section == section;
-            e.slot.gameObject.SetActive(show);
-            e.slot.SetSelected(false);
-            if (show) visible.Add(e);
+             foreach (Entry e in all)
+            {
+                e.slot.gameObject.SetActive(true);
+                e.slot.SetSelected(false);
+                visible.Add(e);
+            }
+        }
+        else {
+            foreach (Entry e in all)
+            {
+                bool show = e.data.section == section;
+                e.slot.gameObject.SetActive(show);
+                e.slot.SetSelected(false);
+                if (show) visible.Add(e);
+            }
         }
 
         if (sectionTitle != null && section < sectionNames.Length)
@@ -155,6 +169,7 @@ public class ItemMenu : MonoBehaviour
             visible[i].slot.SetSelected(i == index);
 
         ScrollTo(visible[index].slot.Rect);
+        itemsInfoBox.text = visible[index].data.desc;
         itemSelector.SetTarget(visible[index].slot.Rect, instant);
     }
 
